@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Assistant</title>
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="page-wrapper">
+      <!------- Hamburger Menu ------->
+      <nav class="hamburger-nav">
+        <button id="hamburgerBtn" class="hamburger-btn" aria-label="Open menu">
+          <span class="material-icons">menu</span>
+        </button>
+        <div id="menuDropdown" class="menu-dropdown">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Use</a>
+          <a href="#">Contact</a>
+        </div>
+      </nav>
+      <!------- Header / Branding ------->
+      <header class="site-header">
+        <!-- Logo centered above the title -->
+        <img class="site-title loreal-logo"
+          src="img/loreal-logo.png"
+          alt="L'Oréal Logo"
+        />
+        <h1 class="site-title">Smart Product Advisor</h1>
+      </header>
+
+      <!------- Products Section ------->
+      <section class="products-section">
+        <h2 class="products-title">Our Products</h2>
+        <!-- Filter dropdowns -->
+        <div id="filterBar" style="display:flex; gap:16px; justify-content:center; margin-bottom:15px;">
+          <select id="brandFilter" style="padding:8px; font-size:15px;">
+            <option value="">All Brands</option>
+            <!-- Options will be added by JS -->
+          </select>
+          <select id="categoryFilter" style="padding:8px; font-size:15px;">
+            <option value="">All Categories</option>
+            <!-- Options will be added by JS -->
+          </select>
+        </div>
+        <div id="productsContainer" class="products-container">
+          <!-- Products will be loaded here via JavaScript -->
+        </div>
+      </section>
+
+      <!-- Selected Products List (added below products, above chat) -->
+      <section id="selectedProductsSection" style="margin: 20px 0;">
+        <h3 style="text-align:center; font-size:18px; margin-bottom:10px;">Your Selected Products</h3>
+        <div id="selectedProductsList" style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+          <!-- Selected products will be shown here -->
+        </div>
+        <!-- Generate Routine Button -->
+        <div style="text-align:center; margin-top:18px;">
+          <button id="generateRoutineBtn" style="background:#000; color:#fff; border:none; border-radius:6px; padding:12px 28px; font-size:17px; cursor:pointer;">
+            Generate Routine
+          </button>
+        </div>
+      </section>
+
+      <!------- Chat Area ------->
+      <main>
+        <section class="chatbox">
+          <div id="chatWindow" class="chat-window">
+            <!-- messages will be appended here via JS -->
+          </div>
+
+          <form id="chatForm" class="chat-form">
+            <label for="userInput" class="visually-hidden">Message</label>
+            <input
+              id="userInput"
+              name="userInput"
+              type="text"
+              placeholder="Ask me about products or routines…"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="sendBtn">
+              <span class="material-icons">send</span>
+              <span class="visually-hidden">Send</span>
+            </button>
+          </form>
+        </section>
+      </main>
+
+      <!------- Footer Links ------->
+      <footer class="site-footer">
+        <p>&copy; 2025 L'Oréal. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <!-- secrets.js can be removed when using Cloudflare Workers for API requests -->
+    <script src="script.js"></script>
+    <script>
+      // Hamburger menu toggle for beginners
+      const hamburgerBtn = document.getElementById('hamburgerBtn');
+      const menuDropdown = document.getElementById('menuDropdown');
+      hamburgerBtn.addEventListener('click', () => {
+        // Toggle the menu visibility
+        menuDropdown.classList.toggle('show');
+      });
+      // Optional: Hide menu when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!hamburgerBtn.contains(e.target) && !menuDropdown.contains(e.target)) {
+          menuDropdown.classList.remove('show');
+        }
+      });
+
+      // Load and display products from products.json
+      document.addEventListener('DOMContentLoaded', () => {
+        fetch('products.json')
+          .then(response => response.json())
+          .then(products => {
+            const container = document.getElementById('productsContainer');
+            products.forEach(product => {
+              const productDiv = document.createElement('div');
+              productDiv.classList.add('product-item');
+              productDiv.innerHTML = `
+                <img src="${product.image}" alt="${product.name}" class="product-image" />
+                <h3 class="product-name">${product.name}</h3>
+                <p class="product-description">${product.description}</p>
+                <span class="product-price">${product.price}</span>
+              `;
+              container.appendChild(productDiv);
+            });
+          })
+          .catch(error => console.error('Error loading products:', error));
+      });
+    </script>
+  </body>
+</html>
